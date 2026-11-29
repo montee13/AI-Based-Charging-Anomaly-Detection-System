@@ -62,7 +62,7 @@ export default function App() {
   const presets = snapshot?.presets || [];
 
   return (
-    <div className="min-h-screen bg-[#060b14] text-slate-100 flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-gray-100 text-slate-100 flex flex-col lg:flex-row">
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
