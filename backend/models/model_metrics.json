@@ -1,6 +1,6 @@
 {
   "model_name": "Universal Isolation Forest (Battery-Agnostic)",
-  "trained_at": "2026-11-28T18:04:50.836606+00:00",
+  "trained_at": "2026-11-29T15:29:46.082668+00:00",
   "data_source_note": "Trained across multiple battery chemistries and voltage/current tiers (3.7V to 400V) using dimensionless normalized features on synthetic CC-CV simulation data.",
   "features": [
     "v_norm",

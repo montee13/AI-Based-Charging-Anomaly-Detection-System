@@ -19,7 +19,6 @@ const NAV_ITEMS = [
   { id: 'alerts', label: 'Alert History', icon: AlertTriangle },
   { id: 'sessions', label: 'Sessions & Data', icon: Database },
   { id: 'metrics', label: 'AI Model & Metrics', icon: BarChart3 },
-  { id: 'docs', label: 'Architecture & Docs', icon: FileText },
 ];
 
 export default function Sidebar({ activeTab, setActiveTab, backendConnected, simState, alertCount }) {

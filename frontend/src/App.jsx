@@ -9,7 +9,7 @@ import UniversalAnalyzerView from './components/UniversalAnalyzerView';
 import AlertHistoryView from './components/AlertHistoryView';
 import SessionsView from './components/SessionsView';
 import ModelMetricsView from './components/ModelMetricsView';
-import ArchitectureDocsView from './components/ArchitectureDocsView';
+
 import RealDeviceView from './components/RealDeviceView';
 import { api } from './services/api';
 
@@ -145,7 +145,7 @@ export default function App() {
           {activeTab === 'alerts' && <AlertHistoryView />}
           {activeTab === 'sessions' && <SessionsView />}
           {activeTab === 'metrics' && <ModelMetricsView />}
-          {activeTab === 'docs' && <ArchitectureDocsView />}
+          
           {activeTab === 'device' && <RealDeviceView />}
         </div>
       </main>
