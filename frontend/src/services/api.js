@@ -95,3 +95,26 @@ export const api = {
   getCsvExportUrl: (sessionId = null) =>
     sessionId ? `${API_BASE}/export/csv?session_id=${sessionId}` : `${API_BASE}/export/csv`,
 };
+
+// ── Device Monitoring API ─────────────────────────────────────────────────────
+
+export const deviceApi = {
+  scan: () => request('/device/scan'),
+
+  getStatus: () => request('/device/status'),
+
+  start: (serial, useMock = false) =>
+    request('/device/start', {
+      method: 'POST',
+      body: JSON.stringify({ serial, use_mock: useMock }),
+    }),
+
+  stop: () => request('/device/stop', { method: 'POST' }),
+
+  getTelemetry: () => request('/device/telemetry'),
+
+  getSessions: (limit = 50) => request(`/device/sessions?limit=${limit}`),
+
+  getSessionReadings: (sessionId, limit = 120) =>
+    request(`/device/sessions/${sessionId}/readings?limit=${limit}`),
+};

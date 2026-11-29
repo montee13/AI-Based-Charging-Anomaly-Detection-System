@@ -124,3 +124,62 @@ Open **`http://localhost:5000`** in your browser — Flask serves both the React
 cd "d:\smart sensor proj"
 python -m backend.test_e2e
 ```
+
+---
+
+## Real Device Monitoring (Android via ADB)
+
+VoltGuard AI includes a **Real Device Monitoring** mode that connects to a real Android smartphone via USB and monitors its battery in real time using ADB (Android Debug Bridge).
+
+### Prerequisites
+
+1. Install **Android SDK Platform Tools**: https://developer.android.com/studio/releases/platform-tools
+2. Add `adb` to your system **PATH**.
+3. Verify: open a terminal and run `adb version`.
+
+### Connecting your Android phone
+
+1. On your Android phone, go to **Settings → About Phone** and tap **Build Number** 7 times to enable Developer Options.
+2. Go to **Settings → Developer Options** and enable **USB Debugging**.
+3. Connect your phone to the computer via a USB cable.
+4. On your phone, tap **Allow** on the USB debugging authorization dialog.
+5. Verify the connection: `adb devices` should list your device as `device` (not `unauthorized`).
+
+### Using Real Device Monitoring in VoltGuard AI
+
+1. Start the app: `python -m backend.app` from the project root.
+2. Open `http://localhost:5000`.
+3. Click **Real Device Monitoring** in the left sidebar.
+4. Click **Rescan** — your phone should appear.
+5. Click **Monitor** to begin live battery telemetry and AI anomaly detection.
+
+### Mock Device Mode
+
+No physical phone? Click **Use Mock** in the Real Device Monitoring tab to test the full AI pipeline with a simulated Google Pixel 7.
+
+### What is monitored
+
+| Measurement | Source |
+|---|---|
+| Battery % (SOC) | Battery-side |
+| Cell voltage (V) | Battery-side |
+| Temperature (°C) | Battery-side |
+| Current (mA) | Battery-side (when supported) |
+| Charge counter (mAh) | Battery-side (when supported) |
+| Battery status | System |
+| Battery health | System |
+| Charging source (USB/AC/Wireless) | Charger-side |
+
+> ⚠ Only safe read-only ADB commands are used (`adb devices`, `adb shell dumpsys battery`). No data is modified on your device. iPhone and non-Android USB devices are not supported.
+
+### Smartphone AI Anomaly Detection
+
+The smartphone monitoring pipeline uses a **separate** Isolation Forest model from the existing 48V CC-CV industrial model. It analyses:
+- Abnormal battery temperature
+- Unusual voltage variations
+- Unexpected SOC drops / charging interruptions
+- Abnormal current readings
+- Unusual charging progression
+
+Anomalies are labelled as *potential abnormalities*, not confirmed hardware failures.
+

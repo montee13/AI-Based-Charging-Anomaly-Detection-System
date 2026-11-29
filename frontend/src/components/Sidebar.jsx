@@ -8,11 +8,13 @@ import {
   FileText,
   ScanSearch,
   ShieldCheck,
+  Smartphone,
   Zap,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'monitor', label: 'Live Monitor', icon: Activity },
+  { id: 'device', label: 'Real Device Monitoring', icon: Smartphone, highlight: true },
   { id: 'analyze', label: 'Any Battery Analyzer', icon: ScanSearch },
   { id: 'alerts', label: 'Alert History', icon: AlertTriangle },
   { id: 'sessions', label: 'Sessions & Data', icon: Database },
@@ -64,11 +66,13 @@ export default function Sidebar({ activeTab, setActiveTab, backendConnected, sim
                 className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
                   active
                     ? 'bg-cyan-500/12 text-cyan-300 border border-cyan-500/30 shadow-sm'
+                    : item.highlight
+                    ? 'text-violet-300 hover:text-violet-200 hover:bg-violet-900/30 border border-violet-500/20 hover:border-violet-500/40'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${active ? 'text-cyan-400' : 'text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${active ? 'text-cyan-400' : item.highlight ? 'text-violet-400' : 'text-slate-400'}`} />
                   {item.label}
                 </span>
                 {item.id === 'alerts' && alertCount > 0 && (

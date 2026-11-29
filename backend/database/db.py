@@ -335,6 +335,130 @@ class DatabaseManager:
             rows = conn.execute(query, tuple(params)).fetchall()
         return [dict(r) for r in rows]
 
+    # ── Device session methods (Real Device Monitoring) ──────────────────────
+
+    def create_device_session(
+        self, serial: str, device_name: str, is_mock: bool = False
+    ) -> int:
+        """Create a new device monitoring session and return its id."""
+        with self._connect() as conn:
+            # Ensure table exists
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS device_sessions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    serial TEXT NOT NULL,
+                    device_name TEXT NOT NULL,
+                    is_mock INTEGER NOT NULL DEFAULT 0,
+                    started_at TEXT NOT NULL,
+                    ended_at TEXT,
+                    total_readings INTEGER NOT NULL DEFAULT 0,
+                    anomaly_count INTEGER NOT NULL DEFAULT 0
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS device_readings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id INTEGER NOT NULL,
+                    timestamp TEXT NOT NULL,
+                    soc REAL,
+                    voltage_v REAL,
+                    temperature_c REAL,
+                    current_ma REAL,
+                    power_w REAL,
+                    charge_mah REAL,
+                    battery_status TEXT,
+                    battery_health TEXT,
+                    charging_source TEXT,
+                    is_mock INTEGER NOT NULL DEFAULT 0,
+                    classification TEXT NOT NULL DEFAULT 'NORMAL',
+                    severity TEXT NOT NULL DEFAULT 'NORMAL',
+                    anomaly_score REAL NOT NULL DEFAULT 0.0,
+                    fault_category TEXT NOT NULL DEFAULT 'Normal Operation',
+                    explanation TEXT NOT NULL DEFAULT '',
+                    FOREIGN KEY (session_id) REFERENCES device_sessions(id) ON DELETE CASCADE
+                )
+                """
+            )
+            started_at = datetime.now(timezone.utc).isoformat()
+            cursor = conn.execute(
+                "INSERT INTO device_sessions (serial, device_name, is_mock, started_at) VALUES (?, ?, ?, ?)",
+                (serial, device_name, 1 if is_mock else 0, started_at),
+            )
+            return cursor.lastrowid
+
+    def close_device_session(self, session_id: int) -> None:
+        ended_at = datetime.now(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE device_sessions SET ended_at = ? WHERE id = ?",
+                (ended_at, session_id),
+            )
+
+    def insert_device_reading(
+        self,
+        session_id: int,
+        telemetry: Dict[str, Any],
+        prediction: Dict[str, Any],
+    ) -> None:
+        is_anom = 1 if prediction.get("classification") == "ANOMALY" else 0
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO device_readings (
+                    session_id, timestamp, soc, voltage_v, temperature_c, current_ma,
+                    power_w, charge_mah, battery_status, battery_health, charging_source,
+                    is_mock, classification, severity, anomaly_score, fault_category, explanation
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    session_id,
+                    telemetry.get("timestamp", ""),
+                    telemetry.get("soc"),
+                    telemetry.get("voltage_v"),
+                    telemetry.get("temperature_c"),
+                    telemetry.get("current_ma"),
+                    telemetry.get("power_w"),
+                    telemetry.get("charge_mah"),
+                    telemetry.get("battery_status", ""),
+                    telemetry.get("battery_health", ""),
+                    telemetry.get("charging_source", ""),
+                    1 if telemetry.get("is_mock") else 0,
+                    prediction.get("classification", "NORMAL"),
+                    prediction.get("severity", "NORMAL"),
+                    prediction.get("anomaly_score", 0.0),
+                    prediction.get("fault_category", "Normal Operation"),
+                    prediction.get("explanation", ""),
+                ),
+            )
+            conn.execute(
+                "UPDATE device_sessions SET total_readings = total_readings + 1, anomaly_count = anomaly_count + ? WHERE id = ?",
+                (is_anom, session_id),
+            )
+
+    def get_device_sessions(self, limit: int = 50) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            try:
+                rows = conn.execute(
+                    "SELECT * FROM device_sessions ORDER BY id DESC LIMIT ?", (limit,)
+                ).fetchall()
+                return [dict(r) for r in rows]
+            except Exception:  # table may not exist yet
+                return []
+
+    def get_device_readings(self, session_id: int, limit: int = 120) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            try:
+                rows = conn.execute(
+                    "SELECT * FROM device_readings WHERE session_id = ? ORDER BY id DESC LIMIT ?",
+                    (session_id, limit),
+                ).fetchall()
+                return list(reversed([dict(r) for r in rows]))
+            except Exception:
+                return []
+
     def get_summary_stats(self) -> Dict[str, Any]:
         with self._connect() as conn:
             row = conn.execute(

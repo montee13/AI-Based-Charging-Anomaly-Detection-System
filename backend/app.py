@@ -14,6 +14,7 @@ from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 
 from backend.api.routes import api_bp
+from backend.api.device_routes import device_bp
 from backend.api.service import MonitoringService
 
 
@@ -28,6 +29,7 @@ def create_app(tick_interval_sec: float = 1.5) -> Flask:
     service = MonitoringService(tick_interval_sec=tick_interval_sec)
     app.config["MONITORING_SERVICE"] = service
     app.register_blueprint(api_bp)
+    app.register_blueprint(device_bp)
 
     @app.route("/", defaults={"path": ""})
     @app.route("/<path:path>")
