@@ -1,0 +1,162 @@
+{
+  "model_name": "Universal Isolation Forest (Battery-Agnostic)",
+  "trained_at": "2026-11-28T18:04:50.836606+00:00",
+  "data_source_note": "Trained across multiple battery chemistries and voltage/current tiers (3.7V to 400V) using dimensionless normalized features on synthetic CC-CV simulation data.",
+  "features": [
+    "v_norm",
+    "i_norm",
+    "t_norm",
+    "soc_norm",
+    "dv_norm",
+    "di_norm",
+    "dt_norm",
+    "v_res_norm",
+    "i_res_norm",
+    "t_res_norm"
+  ],
+  "hyperparameters": {
+    "n_estimators": 300,
+    "max_samples": 512,
+    "contamination": 0.025,
+    "random_state": 42
+  },
+  "dataset_summary": {
+    "training_samples": 4591,
+    "test_samples": 1320,
+    "test_normal_samples": 900,
+    "test_anomaly_samples": 420
+  },
+  "confusion_matrix": {
+    "tn": 894,
+    "fp": 6,
+    "fn": 18,
+    "tp": 402,
+    "matrix": [
+      [
+        894,
+        6
+      ],
+      [
+        18,
+        402
+      ]
+    ]
+  },
+  "metrics": {
+    "accuracy": 0.9818,
+    "precision": 0.9853,
+    "recall": 0.9571,
+    "f1_score": 0.971,
+    "roc_auc": 0.9991
+  },
+  "category_breakdown": [
+    {
+      "category": "Abnormal Current Fluctuation",
+      "samples": 60,
+      "correctly_classified": 60,
+      "detection_rate": 1.0,
+      "avg_anomaly_score": 0.7788
+    },
+    {
+      "category": "Multivariate V-I-T Anomaly",
+      "samples": 60,
+      "correctly_classified": 60,
+      "detection_rate": 1.0,
+      "avg_anomaly_score": 0.8052
+    },
+    {
+      "category": "Normal",
+      "samples": 900,
+      "correctly_classified": 894,
+      "detection_rate": 0.9933,
+      "avg_anomaly_score": 0.1028
+    },
+    {
+      "category": "Overcurrent",
+      "samples": 60,
+      "correctly_classified": 60,
+      "detection_rate": 1.0,
+      "avg_anomaly_score": 0.8288
+    },
+    {
+      "category": "Overheating",
+      "samples": 60,
+      "correctly_classified": 60,
+      "detection_rate": 1.0,
+      "avg_anomaly_score": 0.723
+    },
+    {
+      "category": "Overvoltage",
+      "samples": 60,
+      "correctly_classified": 60,
+      "detection_rate": 1.0,
+      "avg_anomaly_score": 0.6932
+    },
+    {
+      "category": "Sudden Voltage Fluctuation",
+      "samples": 60,
+      "correctly_classified": 60,
+      "detection_rate": 1.0,
+      "avg_anomaly_score": 0.7915
+    },
+    {
+      "category": "Unexpected Temperature Rise",
+      "samples": 60,
+      "correctly_classified": 42,
+      "detection_rate": 0.7,
+      "avg_anomaly_score": 0.5849
+    }
+  ],
+  "score_distribution": [
+    {
+      "bucket": "0.0-0.1",
+      "normal_count": 613,
+      "anomaly_count": 0
+    },
+    {
+      "bucket": "0.1-0.2",
+      "normal_count": 204,
+      "anomaly_count": 0
+    },
+    {
+      "bucket": "0.2-0.3",
+      "normal_count": 41,
+      "anomaly_count": 0
+    },
+    {
+      "bucket": "0.3-0.4",
+      "normal_count": 23,
+      "anomaly_count": 10
+    },
+    {
+      "bucket": "0.4-0.5",
+      "normal_count": 13,
+      "anomaly_count": 8
+    },
+    {
+      "bucket": "0.5-0.6",
+      "normal_count": 6,
+      "anomaly_count": 27
+    },
+    {
+      "bucket": "0.6-0.7",
+      "normal_count": 0,
+      "anomaly_count": 77
+    },
+    {
+      "bucket": "0.7-0.8",
+      "normal_count": 0,
+      "anomaly_count": 133
+    },
+    {
+      "bucket": "0.8-0.9",
+      "normal_count": 0,
+      "anomaly_count": 161
+    },
+    {
+      "bucket": "0.9-1.0",
+      "normal_count": 0,
+      "anomaly_count": 4
+    }
+  ]
+}
