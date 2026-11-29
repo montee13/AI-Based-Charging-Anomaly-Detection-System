@@ -23,7 +23,7 @@ const NAV_ITEMS = [
 
 export default function Sidebar({ activeTab, setActiveTab, backendConnected, simState, alertCount }) {
   return (
-    <aside className="w-full lg:w-64 shrink-0 bg-gray-50 border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col justify-between">
+    <aside className="w-full lg:w-64 shrink-0 bg-gray-800 border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col justify-between">
       <div>
         {/* Brand Header */}
         <div className="px-5 py-5 border-b border-slate-800/80 flex items-center gap-3">

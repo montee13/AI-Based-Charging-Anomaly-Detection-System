@@ -17,6 +17,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('monitor');
   const [snapshot, setSnapshot] = useState(null);
   const [backendConnected, setBackendConnected] = useState(false);
+  const [isDark, setIsDark] = useState(true);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -34,7 +35,7 @@ export default function App() {
 
   useEffect(() => {
     fetchLive();
-    const timer = setInterval(fetchLive, 1500);
+    const timer = setInterval(fetchLive, 5000);
     return () => clearInterval(timer);
   }, [fetchLive]);
 
@@ -62,7 +63,7 @@ export default function App() {
   const presets = snapshot?.presets || [];
 
   return (
-    <div className="min-h-screen bg-gray-100 text-slate-100 flex flex-col lg:flex-row">
+    <div className={`min-h-screen ${isDark ? 'bg-gray-900 text-gray-100' : 'bg-gray-100 text-gray-900'} flex flex-col lg:flex-row`}>
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -72,18 +73,20 @@ export default function App() {
       />
 
       <main className="flex-1 min-w-0 flex flex-col">
-        <header className="px-5 py-4 border-b border-slate-800/80 bg-[#080e1a]/90 backdrop-blur flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+        <header className={`px-5 py-4 border-b ${isDark ? 'border-gray-600/80 bg-gray-800/90' : 'border-slate-800/80 bg-white/90'} backdrop-blur flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20`}>
           <div>
-            <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-100">
+            <h2 className={isDark ? "text-base sm:text-lg font-bold tracking-tight text-white" : "text-base sm:text-lg font-bold tracking-tight text-gray-900"}>
               AI-Based Charging Anomaly Detection System
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className={isDark ? "text-xs text-white" : "text-xs text-gray-600"}>
               Universal Smart Sensor Telemetry · Battery-Agnostic Isolation Forest · SQLite Storage
             </p>
           </div>
 
           <div className="flex items-center gap-3 text-xs">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-mono-num">
+            <div className={
+  `hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg ${isDark ? 'bg-gray-800 border-gray-600 text-gray-200' : 'bg-gray-100 border-gray-300 text-gray-800'} font-mono-num`
+}>
               <span>Readings: {summary.total_readings ?? 0}</span>
               <span className="text-slate-600">|</span>
               <span className="text-rose-400">Anomalies: {summary.total_anomalies ?? 0}</span>
